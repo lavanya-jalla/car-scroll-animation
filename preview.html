@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>WELCOME ITZFIZZ</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@900&family=Barlow:wght@400&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+/* ── RESET ──────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:auto}
+body{background:#d0d0d0;overflow-x:hidden;font-family:'Barlow',sans-serif}
+
+/*
+  ARCHITECTURE (THE FIX):
+  ┌─ #outer  height:500vh ──────────────────────────┐
+  │  ┌─ #stage  sticky top:0  height:100vh ─────────┐│
+  │  │  Everything lives here                        ││
+  │  └───────────────────────────────────────────────┘│
+  └────────────────────────────────────────────────────┘
+  ScrollTrigger watches #outer → pins #stage for 500vh
+  Car + text both animate during that scroll distance.
+*/
+
+/* ── OUTER scroll container ─────────────────────── */
+#outer{
+  position:relative;
+  height:500vh;
+}
+
+/* ── STICKY STAGE ───────────────────────────────── */
+#stage{
+  position:sticky;
+  top:0;
+  width:100%;
+  height:100vh;
+  background:#d0d0d0;
+  overflow:hidden;
+}
+
+/* ── STAT CARDS ─────────────────────────────────── */
+.cards-top{
+  position:absolute;
+  top:7%; right:4%;
+  display:flex; gap:16px; z-index:20;
+}
+.cards-bottom{
+  position:absolute;
+  bottom:7%; left:50%;
+  transform:translateX(-30%);
+  display:flex; gap:16px; z-index:20;
+}
+.card{
+  width:230px; padding:26px 26px 22px;
+  border-radius:14px;
+  opacity:0; transform:translateY(28px);
+}
+.card.lime  {background:#d4f542}
+.card.dark  {background:#2b2b2b}
+.card.blue  {background:#5bc8f5}
+.card.orange{background:#f5853a}
+.card .pct{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:2.8rem; font-weight:900;
+  line-height:1; color:#111;
+}
+.card.dark .pct{color:#fff}
+.card .lbl{font-size:.82rem;color:#333;margin-top:6px;line-height:1.3}
+.card.dark .lbl{color:#aaa}
+
+/* ── GREEN BAND ─────────────────────────────────── */
+#band{
+  position:absolute;
+  left:0; right:0;
+  top:50%; transform:translateY(-50%);
+  background:#5ae639;
+  overflow:hidden;      /* ← clips car & text within band height */
+  z-index:5;
+}
+
+/* ── HEADLINE WRAPPER (translateX animated) ─────── */
+#hl-wrap{
+  padding:20px 2vw;
+  white-space:nowrap;
+  overflow:hidden;
+  will-change:transform;
+  text-align:center;
+}
+
+/* ── HEADLINE TEXT ──────────────────────────────── */
+#hl{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:clamp(2rem,5.2vw,5.5rem);
+  font-weight:900;
+  color:#111;
+  letter-spacing:.08em;
+  line-height:1;
+  display:inline-block;
+  white-space:nowrap;
+}
+
+/* Each letter — hidden by default, revealed by car pass */
+#hl .ch{
+  display:inline-block;
+  opacity:0;
+  will-change:opacity;
+}
+#hl .sp{
+  display:inline-block;
+  width:.3em;
+}
+
+/* ── CAR LAYER (over text, inside band) ─────────── */
+#car-layer{
+  position:absolute;
+  top:0;left:0;right:0;bottom:0;
+  display:flex;
+  align-items:center;
+  z-index:10;
+  pointer-events:none;
+}
+#car-wrap{
+  width:clamp(300px,32vw,500px);
+  flex-shrink:0;
+  will-change:transform;
+  /* starts off-screen left — set by GSAP */
+  transform:translateX(-120vw);
+}
+#car-img{
+  width:100%; height:auto; display:block;
+  filter:drop-shadow(0 8px 24px rgba(0,0,0,.5));
+  mix-blend-mode:multiply;
+}
+</style>
+</head>
+<body>
+
+<div id="outer">
+  <div id="stage">
+
+    <!-- TOP CARDS -->
+    <div class="cards-top">
+      <div class="card lime" id="c1">
+        <div class="pct">58%</div>
+        <div class="lbl">Increase in pick up point use</div>
+      </div>
+      <div class="card dark" id="c2">
+        <div class="pct">27%</div>
+        <div class="lbl">Increase in pick up point use</div>
+      </div>
+    </div>
+
+    <!-- GREEN BAND -->
+    <div id="band">
+
+      <!-- SCROLLING HEADLINE -->
+      <div id="hl-wrap">
+        <div id="hl">
+          <!-- built by JS below -->
+        </div>
+      </div>
+
+      <!-- CAR rides over the text inside the band -->
+      <div id="car-layer">
+        <div id="car-wrap">
+          <img id="car-img" src="car.png" alt="Car"/>
+        </div>
+      </div>
+
+    </div><!-- /band -->
+
+    <!-- BOTTOM CARDS -->
+    <div class="cards-bottom">
+      <div class="card blue" id="c3">
+        <div class="pct">23%</div>
+        <div class="lbl">Decreased in customer phone calls</div>
+      </div>
+      <div class="card orange" id="c4">
+        <div class="pct">40%</div>
+        <div class="lbl">Decreased in customer phone calls</div>
+      </div>
+    </div>
+
+  </div><!-- /stage -->
+</div><!-- /outer -->
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* ═══════════════════════════════════════════════════
+   1. BUILD HEADLINE CHAR SPANS
+═══════════════════════════════════════════════════ */
+const TEXT = 'W E L C O M E   I T Z F I Z Z';
+const hlEl = document.getElementById('hl');
+
+TEXT.split('').forEach(ch => {
+  const s = document.createElement('span');
+  if (ch === ' ') {
+    s.className = 'sp';
+  } else {
+    s.className = 'ch';
+    s.textContent = ch;
+  }
+  hlEl.appendChild(s);
+});
+
+const chars = Array.from(hlEl.querySelectorAll('.ch'));
+
+/* ═══════════════════════════════════════════════════
+   2. INITIAL STATES
+═══════════════════════════════════════════════════ */
+gsap.set('#car-wrap', { x: '-120vw', opacity: 0 });
+gsap.set(chars, { opacity: 0 });
+gsap.set(['#c1','#c2','#c3','#c4'], { opacity: 0, y: 28 });
+
+/* ═══════════════════════════════════════════════════
+   3. INTRO: cards + car fade in on load
+═══════════════════════════════════════════════════ */
+gsap.to(['#c1','#c2','#c3','#c4'], {
+  opacity:1, y:0, duration:.65, stagger:.13,
+  ease:'back.out(1.4)', delay:.3
+});
+gsap.to('#car-wrap', { opacity:1, duration:.4, delay:.2 });
+
+/* ═══════════════════════════════════════════════════
+   4. SCROLL TIMELINE
+   One unified timeline scrubbed by ScrollTrigger.
+   Both car + text share the SAME timeline → perfect sync.
+═══════════════════════════════════════════════════ */
+
+const tl = gsap.timeline({ paused: true });
+
+// Car: -120vw → +120vw  (left edge to right edge of viewport)
+tl.to('#car-wrap', {
+  x: '120vw',
+  ease: 'none',
+  duration: 1,
+}, 0);
+
+/* ── ScrollTrigger scrubs the timeline ─────────── */
+ScrollTrigger.create({
+  trigger: '#outer',          // watches the tall outer div
+  start: 'top top',
+  end: 'bottom bottom',
+  scrub: 1.6,                 // smooth lag feel
+  animation: tl,
+  onUpdate: (self) => revealChars(self.progress),
+});
+
+/* ═══════════════════════════════════════════════════
+   5. LETTER REVEAL — synced to scroll progress
+   At any scroll progress, the car is at a known X.
+   Compare each char's viewport X to the car's X.
+   Chars the car has passed → visible.
+   Chars ahead of the car → hidden.
+═══════════════════════════════════════════════════ */
+function revealChars(progress) {
+  const stageW  = document.getElementById('stage').offsetWidth;
+  // Car travels from -120vw to +120vw = 240vw total
+  // At progress p, car center is at:  -1.2*W + p * 2.4*W  (in viewport px from left=0)
+  // But since car is inside #band which is centered, add band offset:
+  const band    = document.getElementById('band');
+  const bandTop = band.getBoundingClientRect().top;   // for reference (not needed)
+  const carPxFromLeft = (-1.2 * stageW) + progress * (2.4 * stageW);
+  // The car-wrap is centered vertically in band via flex; its left edge in viewport:
+  const carW    = document.getElementById('car-wrap').offsetWidth;
+  const carCenter = carPxFromLeft + carW / 2;
+
+  chars.forEach(ch => {
+    const r = ch.getBoundingClientRect();
+    const chCenter = r.left + r.width / 2;
+
+    if (chCenter <= carCenter) {
+      // Car has reached/passed this char → show it
+      gsap.to(ch, { opacity:1, duration:.07, overwrite:'auto' });
+    } else {
+      // Car hasn't reached this char yet → hide it
+      gsap.to(ch, { opacity:0, duration:.07, overwrite:'auto' });
+    }
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   6. IDLE CAR BOB (vertical oscillation)
+═══════════════════════════════════════════════════ */
+gsap.to('#car-wrap', {
+  y: -10, duration:1.6,
+  ease:'sine.inOut', repeat:-1, yoyo:true
+});
+
+/* ── Recalculate on resize ──────────────────────── */
+window.addEventListener('resize', () => ScrollTrigger.refresh());
+</script>
+</body>
+</html>
